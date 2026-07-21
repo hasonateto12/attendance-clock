@@ -1,0 +1,17 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const LOGIN_KEY = "LOGIN";
+
+export async function saveLogin() {
+    await AsyncStorage.setItem(LOGIN_KEY, "true");
+}
+
+export async function removeLogin() {
+    await AsyncStorage.removeItem(LOGIN_KEY);
+}
+
+export async function isLogged() {
+    const value = await AsyncStorage.getItem(LOGIN_KEY);
+
+    return value === "true";
+}
