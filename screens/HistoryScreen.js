@@ -1,37 +1,136 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import {
     View,
     Text,
+    FlatList,
+    TouchableOpacity,
     StyleSheet,
 } from "react-native";
 
-export default function HistoryScreen() {
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>היסטוריית משמרות</Text>
+import { useFocusEffect } from "@react-navigation/native";
 
-            <Text style={styles.text}>
-                כאן תופיע רשימת המשמרות
-            </Text>
-        </View>
+import { getShifts } from "../storage/StorageManager";
+
+export default function HistoryScreen({ navigation }) {
+
+    const [shifts, setShifts] = useState([]);
+
+    useFocusEffect(
+
+        useCallback(() => {
+
+            loadShifts();
+
+        }, [])
+
     );
+
+    async function loadShifts() {
+
+        const data = await getShifts();
+
+        setShifts(data);
+
+    }
+
+    if (shifts.length === 0) {
+
+        return (
+
+            <View style={styles.emptyContainer}>
+
+                <Text style={styles.emptyText}>
+                    עדיין אין משמרות
+                </Text>
+
+            </View>
+
+        );
+
+    }
+
+    return (
+
+        <FlatList
+
+            data={shifts}
+
+            keyExtractor={(item, index) => index.toString()}
+
+            renderItem={({ item }) => (
+
+                <TouchableOpacity
+
+                    style={styles.card}
+
+                    onPress={() =>
+                        navigation.navigate("ShiftDetails", {
+                            shift: item,
+                        })
+                    }
+                >
+
+                    <Text style={styles.date}>
+                        {item.date}
+                    </Text>
+
+                    <Text>
+                        כניסה:
+                        {" "}
+                        {item.entry}
+                    </Text>
+
+                    <Text>
+                        יציאה:
+                        {" "}
+                        {item.exit}
+                    </Text>
+
+                </TouchableOpacity>
+
+            )}
+
+        />
+
+    );
+
 }
 
 const styles = StyleSheet.create({
-    container: {
+
+    emptyContainer: {
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        padding: 20,
     },
 
-    title: {
-        fontSize: 28,
+    emptyText: {
+        fontSize: 22,
         fontWeight: "bold",
-        marginBottom: 20,
     },
 
-    text: {
-        fontSize: 17,
+    card: {
+
+        backgroundColor: "white",
+
+        margin: 10,
+
+        padding: 15,
+
+        borderRadius: 12,
+
+        elevation: 5,
+
     },
+
+    date: {
+
+        fontSize: 18,
+
+        fontWeight: "bold",
+
+        marginBottom: 8,
+
+    },
+
 });
