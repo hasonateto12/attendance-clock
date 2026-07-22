@@ -32,3 +32,45 @@ export async function saveShifts(shifts) {
         JSON.stringify(shifts)
     );
 }
+
+
+const USER_KEY = "USER";
+
+export async function getUser() {
+
+    const data = await AsyncStorage.getItem(USER_KEY);
+
+    if (data === null) {
+
+        const user = {
+
+            username: "kinneret",
+
+            password: "1234",
+
+            image: null,
+
+        };
+
+        await AsyncStorage.setItem(
+            USER_KEY,
+            JSON.stringify(user)
+        );
+
+        return user;
+    }
+
+    return JSON.parse(data);
+}
+
+export async function saveUser(user) {
+
+    await AsyncStorage.setItem(
+
+        USER_KEY,
+
+        JSON.stringify(user)
+
+    );
+
+}

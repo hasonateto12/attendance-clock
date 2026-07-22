@@ -1,37 +1,155 @@
-import React from "react";
+import React, {
+    useEffect,
+    useState,
+} from "react";
+
 import {
     View,
     Text,
+    TextInput,
+    Button,
     StyleSheet,
+    Alert,
 } from "react-native";
 
-export default function ProfileScreen() {
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>פרופיל</Text>
+import {
 
-            <Text style={styles.text}>
-                כאן יופיעו פרטי המשתמש
+    getUser,
+
+    saveUser,
+
+} from "../storage/StorageManager";
+
+export default function ProfileScreen() {
+
+    const [username, setUsername] = useState("");
+
+    const [password, setPassword] = useState("");
+
+    useEffect(() => {
+
+        loadUser();
+
+    }, []);
+
+    async function loadUser() {
+
+        const user = await getUser();
+
+        setUsername(user.username);
+
+        setPassword(user.password);
+
+    }
+
+    async function updateUser() {
+
+        await saveUser({
+
+            username,
+
+            password,
+
+            image: null,
+
+        });
+
+        Alert.alert(
+
+            "נשמר",
+
+            "פרטי המשתמש עודכנו"
+
+        );
+
+    }
+
+    return (
+
+        <View style={styles.container}>
+
+            <Text style={styles.title}>
+
+                פרופיל
+
             </Text>
+
+            <TextInput
+
+                style={styles.input}
+
+                placeholder="שם משתמש"
+
+                value={username}
+
+                onChangeText={setUsername}
+
+            />
+
+            <TextInput
+
+                style={styles.input}
+
+                placeholder="סיסמה"
+
+                secureTextEntry
+
+                value={password}
+
+                onChangeText={setPassword}
+
+            />
+
+            <Button
+
+                title="שמור"
+
+                onPress={updateUser}
+
+            />
+
         </View>
+
     );
+
 }
 
 const styles = StyleSheet.create({
+
     container: {
+
         flex: 1,
+
         justifyContent: "center",
-        alignItems: "center",
+
         padding: 20,
+
     },
 
     title: {
+
         fontSize: 28,
+
         fontWeight: "bold",
-        marginBottom: 20,
+
+        textAlign: "center",
+
+        marginBottom: 40,
+
     },
 
-    text: {
-        fontSize: 17,
+    input: {
+
+        borderWidth: 1,
+
+        borderColor: "#999",
+
+        borderRadius: 10,
+
+        padding: 12,
+
+        marginBottom: 20,
+
     },
+
 });
