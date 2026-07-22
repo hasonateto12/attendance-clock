@@ -1,23 +1,70 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     View,
     Text,
+    TouchableOpacity,
     StyleSheet,
 } from "react-native";
 
 export default function HomeScreen() {
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>שעון נוכחות</Text>
 
-            <Text style={styles.text}>
-                כאן יהיה מסך הכניסה והיציאה מהמשמרת
+    const [working, setWorking] = useState(false);
+
+    const [entryTime, setEntryTime] = useState(null);
+
+    function handlePress() {
+
+        if (!working) {
+
+            setEntryTime(new Date());
+
+            setWorking(true);
+
+        } else {
+
+            const exitTime = new Date();
+
+            console.log("כניסה:", entryTime);
+
+            console.log("יציאה:", exitTime);
+
+            setWorking(false);
+        }
+    }
+
+    return (
+
+        <View style={styles.container}>
+
+            <Text style={styles.title}>
+                שעון נוכחות
             </Text>
+
+            <TouchableOpacity
+                style={[
+                    styles.button,
+                    working
+                        ? styles.exitButton
+                        : styles.entryButton
+                ]}
+                onPress={handlePress}
+            >
+
+                <Text style={styles.buttonText}>
+
+                    {working ? "יציאה" : "כניסה"}
+
+                </Text>
+
+            </TouchableOpacity>
+
         </View>
+
     );
 }
 
 const styles = StyleSheet.create({
+
     container: {
         flex: 1,
         justifyContent: "center",
@@ -26,13 +73,34 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 28,
+        fontSize: 30,
         fontWeight: "bold",
-        marginBottom: 20,
+        marginBottom: 60,
     },
 
-    text: {
-        fontSize: 17,
-        textAlign: "center",
+    button: {
+        width: 220,
+        height: 220,
+        borderRadius: 110,
+
+        justifyContent: "center",
+        alignItems: "center",
+
+        elevation: 8,
     },
+
+    entryButton: {
+        backgroundColor: "#4CAF50",
+    },
+
+    exitButton: {
+        backgroundColor: "#F44336",
+    },
+
+    buttonText: {
+        color: "white",
+        fontSize: 30,
+        fontWeight: "bold",
+    },
+
 });
