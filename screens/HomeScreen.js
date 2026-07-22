@@ -7,6 +7,12 @@ import {
     Animated,
 } from "react-native";
 
+
+import {
+    getShifts,
+    saveShifts,
+} from "../storage/StorageManager";
+
 export default function HomeScreen() {
 
     const [working, setWorking] = useState(false);
@@ -37,7 +43,7 @@ export default function HomeScreen() {
     }
 
 
-    function handlePress() {
+    async function handlePress() {
 
         playAnimation();
 
@@ -47,16 +53,39 @@ export default function HomeScreen() {
 
             setWorking(true);
 
-        } else {
-
-            const exitTime = new Date();
-
-            console.log("כניסה:", entryTime);
-
-            console.log("יציאה:", exitTime);
-
-            setWorking(false);
+            return;
         }
+
+        const exitTime = new Date();
+
+        const start = new Date(entryTime);
+
+        const diff = exitTime - start;
+
+        const hours = Math.floor(diff / 3600000);
+
+        const minutes = Math.floor((diff % 3600000) / 60000);
+
+        const shift = {
+
+            date: start.toLocaleDateString(),
+
+            entry: start.toLocaleTimeString(),
+
+            exit: exitTime.toLocaleTimeString(),
+
+            duration: `${hours} שעות ${minutes} דקות`,
+        };
+
+        const shifts = await getShifts();
+
+        shifts.unshift(shift);
+
+        await saveShifts(shifts);
+
+        setWorking(false);
+
+        setEntryTime(null);
     }
 
     return (
