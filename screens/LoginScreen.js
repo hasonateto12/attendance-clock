@@ -8,17 +8,46 @@ import {
     Alert,
 } from "react-native";
 
+
+
+import { getUser } from "../storage/StorageManager";
+import { saveLogin } from "../storage/StorageManager";
+
 export default function LoginScreen({ onLogin }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
-    const login = () => {
-        if (username === "kinneret" && password === "1234") {
-            onLogin();
-        } else {
-            Alert.alert("שגיאה", "שם משתמש או סיסמה שגויים");
+    async function login() {
+
+        const user = await getUser();
+
+        if (
+
+            username === user.username &&
+
+            password === user.password
+
+        ) {
+
+            await saveLogin();
+
+            navigation.replace("Drawer");
+
         }
-    };
+
+        else {
+
+            Alert.alert(
+
+                "שגיאה",
+
+                "שם משתמש או סיסמה שגויים"
+
+            );
+
+        }
+
+    }
 
     return (
         <View style={styles.container}>
