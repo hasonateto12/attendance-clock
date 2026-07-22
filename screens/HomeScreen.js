@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
     View,
     Text,
     TouchableOpacity,
     StyleSheet,
+    Animated,
 } from "react-native";
 
 export default function HomeScreen() {
@@ -12,7 +13,33 @@ export default function HomeScreen() {
 
     const [entryTime, setEntryTime] = useState(null);
 
+    const scale = useRef(new Animated.Value(1)).current;
+
+
+    function playAnimation() {
+
+        Animated.sequence([
+
+            Animated.spring(scale, {
+                toValue: 0.8,
+                useNativeDriver: true,
+            }),
+
+            Animated.spring(scale, {
+                toValue: 1,
+                friction: 3,
+                tension: 60,
+                useNativeDriver: true,
+            }),
+
+        ]).start();
+
+    }
+
+
     function handlePress() {
+
+        playAnimation();
 
         if (!working) {
 
@@ -40,23 +67,33 @@ export default function HomeScreen() {
                 שעון נוכחות
             </Text>
 
-            <TouchableOpacity
-                style={[
-                    styles.button,
-                    working
-                        ? styles.exitButton
-                        : styles.entryButton
-                ]}
-                onPress={handlePress}
+            <Animated.View
+                style={{
+                    transform: [
+                        {
+                            scale: scale,
+                        },
+                    ],
+                }}
             >
 
-                <Text style={styles.buttonText}>
+                <TouchableOpacity
+                    style={[
+                        styles.button,
+                        working
+                            ? styles.exitButton
+                            : styles.entryButton,
+                    ]}
+                    onPress={handlePress}
+                >
 
-                    {working ? "יציאה" : "כניסה"}
+                    <Text style={styles.buttonText}>
+                        {working ? "יציאה" : "כניסה"}
+                    </Text>
 
-                </Text>
+                </TouchableOpacity>
 
-            </TouchableOpacity>
+            </Animated.View>
 
         </View>
 
