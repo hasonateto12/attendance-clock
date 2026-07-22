@@ -3,6 +3,7 @@ import React, {
     useState,
 } from "react";
 
+import * as ImagePicker from "expo-image-picker";
 import {
     View,
     Text,
@@ -10,6 +11,7 @@ import {
     Button,
     StyleSheet,
     Alert,
+    Image,
 } from "react-native";
 
 import {
@@ -26,6 +28,8 @@ export default function ProfileScreen() {
 
     const [password, setPassword] = useState("");
 
+    const [image, setImage] = useState(null);
+
     useEffect(() => {
 
         loadUser();
@@ -40,6 +44,8 @@ export default function ProfileScreen() {
 
         setPassword(user.password);
 
+        setImage(user.image);
+
     }
 
     async function updateUser() {
@@ -50,7 +56,7 @@ export default function ProfileScreen() {
 
             password,
 
-            image: null,
+            image,
 
         });
 
@@ -64,6 +70,58 @@ export default function ProfileScreen() {
 
     }
 
+
+    async function openGallery() {
+
+        const permission =
+            await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!permission.granted) {
+            return;
+        }
+
+        const result =
+            await ImagePicker.launchImageLibraryAsync({
+
+                mediaTypes:
+                ImagePicker.MediaTypeOptions.Images,
+
+                quality: 1,
+
+            });
+
+        if (!result.canceled) {
+
+            setImage(result.assets[0].uri);
+
+        }
+
+    }
+
+    async function openCamera() {
+
+        const permission =
+            await ImagePicker.requestCameraPermissionsAsync();
+
+        if (!permission.granted) {
+            return;
+        }
+
+        const result =
+            await ImagePicker.launchCameraAsync({
+
+                quality: 1,
+
+            });
+
+        if (!result.canceled) {
+
+            setImage(result.assets[0].uri);
+
+        }
+
+    }
+
     return (
 
         <View style={styles.container}>
@@ -73,6 +131,50 @@ export default function ProfileScreen() {
                 פרופיל
 
             </Text>
+
+            <Image
+
+                source={
+                    image
+                        ? { uri: image }
+                        : require("../assets/profile.png")
+                }
+
+                style={{
+
+                    width: 150,
+
+                    height: 150,
+
+                    borderRadius: 75,
+
+                    alignSelf: "center",
+
+                    marginBottom: 20,
+
+                }}
+
+            />
+
+            <Button
+
+                title="בחר מהגלריה"
+
+                onPress={openGallery}
+
+            />
+
+            <View style={{ height: 10 }} />
+
+            <Button
+
+                title="צלם תמונה"
+
+                onPress={openCamera}
+
+            />
+
+            <View style={{ height: 20 }} />
 
             <TextInput
 
