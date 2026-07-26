@@ -1,12 +1,19 @@
-import React, { useState } from "react";
+import React, {
+    useRef,
+    useState,
+} from "react";
 
 import {
     View,
     Text,
     TextInput,
-    Button,
+    TouchableOpacity,
     StyleSheet,
     Alert,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    TouchableWithoutFeedback,
 } from "react-native";
 
 import { getUser } from "../storage/StorageManager";
@@ -16,12 +23,29 @@ export default function LoginScreen({ onLogin }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
+    const passwordInput = useRef(null);
+
     async function login() {
+
+        Keyboard.dismiss();
+
+        if (
+            username.trim() === "" ||
+            password.trim() === ""
+        ) {
+
+            Alert.alert(
+                "שגיאה",
+                "יש למלא שם משתמש וסיסמה"
+            );
+
+            return;
+        }
 
         const user = await getUser();
 
         if (
-            username === user.username &&
+            username.trim() === user.username &&
             password === user.password
         ) {
 
@@ -40,34 +64,70 @@ export default function LoginScreen({ onLogin }) {
 
     return (
 
-        <View style={styles.container}>
+        <KeyboardAvoidingView
+            style={styles.keyboardContainer}
+            behavior={
+                Platform.OS === "ios"
+                    ? "padding"
+                    : "height"
+            }
+        >
 
-            <Text style={styles.title}>
-                Attendance Clock
-            </Text>
+            <TouchableWithoutFeedback
+                onPress={Keyboard.dismiss}
+            >
 
-            <TextInput
-                placeholder="Username"
-                value={username}
-                onChangeText={setUsername}
-                style={styles.input}
-                autoCapitalize="none"
-            />
+                <View style={styles.container}>
 
-            <TextInput
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                style={styles.input}
-            />
+                    <Text style={styles.title}>
+                        Attendance Clock
+                    </Text>
 
-            <Button
-                title="Login"
-                onPress={login}
-            />
+                    <Text style={styles.subtitle}>
+                        התחבר למערכת
+                    </Text>
 
-        </View>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Username"
+                        value={username}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        returnKeyType="next"
+                        onSubmitEditing={() =>
+                            passwordInput.current?.focus()
+                        }
+                        blurOnSubmit={false}
+                    />
+
+                    <TextInput
+                        ref={passwordInput}
+                        style={styles.input}
+                        placeholder="Password"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                        returnKeyType="done"
+                        onSubmitEditing={login}
+                    />
+
+                    <TouchableOpacity
+                        style={styles.loginButton}
+                        onPress={login}
+                    >
+
+                        <Text style={styles.loginButtonText}>
+                            Login
+                        </Text>
+
+                    </TouchableOpacity>
+
+                </View>
+
+            </TouchableWithoutFeedback>
+
+        </KeyboardAvoidingView>
 
     );
 
@@ -75,25 +135,54 @@ export default function LoginScreen({ onLogin }) {
 
 const styles = StyleSheet.create({
 
+    keyboardContainer: {
+        flex: 1,
+    },
+
     container: {
         flex: 1,
         justifyContent: "center",
-        padding: 20,
+        padding: 25,
+        backgroundColor: "#f5f5f5",
     },
 
     title: {
-        fontSize: 30,
+        fontSize: 32,
         fontWeight: "bold",
         textAlign: "center",
-        marginBottom: 40,
+        marginBottom: 10,
+    },
+
+    subtitle: {
+        fontSize: 18,
+        textAlign: "center",
+        color: "#666666",
+        marginBottom: 35,
     },
 
     input: {
+        backgroundColor: "white",
         borderWidth: 1,
-        borderColor: "gray",
-        borderRadius: 8,
-        padding: 10,
-        marginBottom: 15,
+        borderColor: "#cccccc",
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 13,
+        marginBottom: 18,
+        fontSize: 16,
+    },
+
+    loginButton: {
+        backgroundColor: "#2563eb",
+        paddingVertical: 15,
+        borderRadius: 12,
+        alignItems: "center",
+        marginTop: 5,
+    },
+
+    loginButtonText: {
+        color: "white",
+        fontSize: 18,
+        fontWeight: "bold",
     },
 
 });
