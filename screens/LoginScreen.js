@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+
 import {
     View,
     Text,
@@ -8,12 +9,10 @@ import {
     Alert,
 } from "react-native";
 
-
-
 import { getUser } from "../storage/StorageManager";
-import { saveLogin } from "../storage/StorageManager";
 
 export default function LoginScreen({ onLogin }) {
+
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
@@ -22,27 +21,17 @@ export default function LoginScreen({ onLogin }) {
         const user = await getUser();
 
         if (
-
             username === user.username &&
-
             password === user.password
-
         ) {
 
-            await saveLogin();
+            await onLogin();
 
-            navigation.replace("Drawer");
-
-        }
-
-        else {
+        } else {
 
             Alert.alert(
-
                 "שגיאה",
-
                 "שם משתמש או סיסמה שגויים"
-
             );
 
         }
@@ -50,14 +39,19 @@ export default function LoginScreen({ onLogin }) {
     }
 
     return (
+
         <View style={styles.container}>
-            <Text style={styles.title}>Attendance Clock</Text>
+
+            <Text style={styles.title}>
+                Attendance Clock
+            </Text>
 
             <TextInput
                 placeholder="Username"
                 value={username}
                 onChangeText={setUsername}
                 style={styles.input}
+                autoCapitalize="none"
             />
 
             <TextInput
@@ -72,11 +66,15 @@ export default function LoginScreen({ onLogin }) {
                 title="Login"
                 onPress={login}
             />
+
         </View>
+
     );
+
 }
 
 const styles = StyleSheet.create({
+
     container: {
         flex: 1,
         justifyContent: "center",
@@ -97,4 +95,5 @@ const styles = StyleSheet.create({
         padding: 10,
         marginBottom: 15,
     },
+
 });
