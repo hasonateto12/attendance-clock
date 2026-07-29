@@ -1,5 +1,5 @@
 import React from "react";
-
+import { Ionicons } from "@expo/vector-icons";
 import {
     View,
     Text,
@@ -74,11 +74,31 @@ function HistoryStack() {
 }
 
 function MainTabs() {
-
     return (
+        <Tab.Navigator
+            screenOptions={({ route }) => ({
+                tabBarIcon: ({ color, size }) => {
+                    let iconName;
 
-        <Tab.Navigator>
+                    if (route.name === "Home") {
+                        iconName = "home";
+                    } else if (route.name === "History") {
+                        iconName = "time";
+                    }
 
+                    return (
+                        <Ionicons
+                            name={iconName}
+                            size={size}
+                            color={color}
+                        />
+                    );
+                },
+
+                tabBarActiveTintColor: "#2563eb",
+                tabBarInactiveTintColor: "gray",
+            })}
+        >
             <Tab.Screen
                 name="Home"
                 component={HomeScreen}
@@ -96,11 +116,8 @@ function MainTabs() {
                     headerShown: false,
                 }}
             />
-
         </Tab.Navigator>
-
     );
-
 }
 
 function CustomDrawerContent(props) {
@@ -194,6 +211,13 @@ export default function AppNavigator({ onLogout }) {
                     component={MainTabs}
                     options={{
                         title: "מסך ראשי",
+                        drawerIcon: ({ color, size }) => (
+                            <Ionicons
+                                name="home"
+                                size={size}
+                                color={color}
+                            />
+                        ),
                     }}
                 />
 
@@ -202,6 +226,13 @@ export default function AppNavigator({ onLogout }) {
                     component={ProfileScreen}
                     options={{
                         title: "פרופיל",
+                        drawerIcon: ({ color, size }) => (
+                            <Ionicons
+                                name="person"
+                                size={size}
+                                color={color}
+                            />
+                        ),
                     }}
                 />
 
@@ -210,6 +241,13 @@ export default function AppNavigator({ onLogout }) {
                     component={AboutScreen}
                     options={{
                         title: "אודות",
+                        drawerIcon: ({ color, size }) => (
+                            <Ionicons
+                                name="information-circle"
+                                size={size}
+                                color={color}
+                            />
+                        ),
                     }}
                 />
 
